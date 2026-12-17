@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodLoop – Administration</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#f3f8ef;--card:#fff;--tx:#0a1f17;--mu:#587064;--bd:#dde9d8;--pr:#0e3b2c;--pr2:#e1f1e0;--lf:#2fa862;--ci:#ffb81f;--wa:#a86a00;--er:#c0392b}
+@media(prefers-color-scheme:dark){:root{--bg:#0a1510;--card:#12241b;--tx:#e8f0ea;--mu:#9bb1a4;--bd:#23382c;--pr:#3fcf85;--pr2:#1b3a2b;--lf:#3fcf85;--wa:#ffb81f;--er:#ff7a68}}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 Figtree,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{display:flex;align-items:center;gap:20px;padding:0 28px;height:68px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+header h1{font:800 1.45rem 'Bricolage Grotesque',sans-serif;letter-spacing:-.03em;margin:0}header h1 span,.login h1 span{color:var(--lf)}
+nav{display:flex;gap:4px;flex:1;overflow-x:auto}nav button{border:0;background:none;color:var(--mu);padding:9px 16px;border-radius:99px;cursor:pointer;font:inherit;font-weight:500;transition:background .2s,color .2s}
+nav button:hover{color:var(--tx)}nav button.on{background:var(--pr);color:#fff;font-weight:700}@media(prefers-color-scheme:dark){nav button.on{color:#0a1f17}}
+main{max-width:1180px;margin:0 auto;padding:28px 24px}main>*{animation:in .4s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:20px}
+.kpi small{color:var(--mu);display:block}.kpi b{font:800 2rem 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;display:block;margin-top:4px}
+.grid>.kpi:first-child{background:var(--pr);color:#fff;border-color:var(--pr)}.grid>.kpi:first-child small{color:#bfe3cc}.grid>.kpi:first-child b{color:var(--ci)}
+h2{font:800 1.15rem 'Bricolage Grotesque',sans-serif;margin:0 0 14px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--bd);vertical-align:middle}th{color:var(--mu);font-weight:700;font-size:12px}tbody tr{transition:background .15s}tbody tr:hover{background:var(--pr2)}
+.tw{overflow-x:auto}.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700;background:var(--pr2);color:var(--pr)}
+.tag.EN_ATTENTE,.tag.OUVERT,.tag.RESERVEE{background:#fff0cc;color:var(--wa)}.tag.REFUSE,.tag.SUSPENDU,.tag.MASQUEE,.tag.EXPIREE{background:#fbe4e1;color:var(--er)}
+button.b{border:1.5px solid var(--bd);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 14px;cursor:pointer;font:inherit;font-weight:500;margin-right:4px;transition:transform .15s,border-color .15s}
+button.b:hover{border-color:var(--pr);transform:translateY(-1px)}button.b:disabled{opacity:.5}button.b.p{background:var(--pr);color:#fff;border-color:var(--pr)}button.b.d{color:var(--er)}
+input,select{font:inherit;padding:10px 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--card);color:var(--tx)}
+input:focus,select:focus,button:focus-visible{outline:3px solid var(--ci);outline-offset:1px}
+.bar{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.login{max-width:400px;margin:12vh auto;display:grid;gap:14px;padding:32px;box-shadow:0 30px 60px -30px rgba(14,59,44,.4)}.login h1{font:800 1.8rem 'Bricolage Grotesque',sans-serif;margin:0;letter-spacing:-.03em}.login input{width:100%}
+.err{color:var(--er);min-height:20px}.pg{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:14px;color:var(--mu)}
+svg text{fill:var(--mu);font-size:11px}svg rect{transform-box:fill-box;transform-origin:50% 100%;animation:grow .8s cubic-bezier(.2,.8,.2,1) both}@keyframes grow{from{transform:scaleY(0)}}.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(10,31,23,.55);display:grid;place-items:center;z-index:20;padding:16px;animation:fade .2s}.modal .card{max-width:520px;width:100%;max-height:90vh;overflow:auto;animation:in .25s}@keyframes fade{from{opacity:0}}
+dl{display:grid;grid-template-columns:140px 1fr;gap:6px 12px;margin:0}dt{color:var(--mu)}dd{margin:0}.clause{margin:0 0 10px}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--pr);color:#fff;padding:12px 20px;border-radius:99px;font-weight:500;animation:in .3s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="login" class="card login">
+  <h1>Food<span>Loop</span></h1><p style="margin:0;color:var(--mu)">Espace administration</p>
+  <input id="email" type="email" placeholder="Email administrateur" autocomplete="username">
+  <input id="pwd" type="password" placeholder="Mot de passe" autocomplete="current-password">
+  <button class="b p" id="go">Se connecter</button><div class="err" id="lerr"></div>
+</div>
+<div id="app" class="hide">
+<header><h1><a href="/site/" style="color:inherit;text-decoration:none">Food<span>Loop</span></a></h1>
+<nav id="nav"></nav><button class="b" id="out">Déconnexion</button></header>
+<main id="view"></main></div>
+<div id="modal" class="modal hide"><div class="card" id="mbody"></div></div>
+<div id="toast" class="toast hide"></div>
+<script>
+const API = '/api';
+let token = localStorage.getItem('fl_token');
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => new Intl.NumberFormat('fr-FR').format(n ?? 0);
+const dt = s => s ? new Date(s).toLocaleString('fr-FR', {dateStyle:'short', timeStyle:'short'}) : '—';
+
+async function api(path, opt = {}) {
+  const r = await fetch(API + path, {method: opt.method || 'GET', headers: {'Content-Type':'application/json', ...(token ? {Authorization:'Bearer ' + token} : {})}, body: opt.body ? JSON.stringify(opt.body) : undefined});
+  if (r.status === 401) { logout(); throw new Error('Session expirée'); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || data.message || 'Erreur ' + r.status);
+  return data;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.remove('hide'); setTimeout(() => t.classList.add('hide'), 2800); }
+function logout() { localStorage.removeItem('fl_token'); token = null; $('#app').classList.add('hide'); $('#login').classList.remove('hide'); }
+
+$('#go').onclick = async () => {
+  $('#lerr').textContent = '';
+  try {
+    const r = await fetch(API + '/auth/login', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({email: $('#email').value, password: $('#pwd').value})});
+    const d = await r.json();
+    if (!r.ok) throw new Error('Identifiants invalides');
+    token = d.token; localStorage.setItem('fl_token', token);
+    await api('/admin/users?limit=1'); // vérifie le rôle ADMIN
+    start();
+  } catch (e) { token = null; localStorage.removeItem('fl_token'); $('#lerr').textContent = /403|Accès|denied/i.test(e.message) ? 'Compte non administrateur.' : e.message; }
+};
+$('#pwd').addEventListener('keydown', e => e.key === 'Enter' && $('#go').click());
+$('#out').onclick = logout;
+
+const TABS = {overview:'Vue d\'ensemble', users:'Utilisateurs', offres:'Offres', reservations:'Réservations', signalements:'Signalements', audit:'Audit', profil:'Mon profil'};
+function start() {
+  $('#login').classList.add('hide'); $('#app').classList.remove('hide');
+  $('#nav').innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-t="${k}">${v}</button>`).join('');
+  $('#nav').onclick = e => e.target.dataset.t && show(e.target.dataset.t);
+  show('overview');
+}
+function show(t) {
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ({overview, users:listePage('/admin/users', usersCols, usersFilters), offres:listePage('/admin/offres', offresCols, offresFilters), reservations:listePage('/admin/reservations', resCols, resFilters), profil, signalements:listePage('/admin/signalements', sigCols, sigFilters), audit:listePage('/admin/audit', auditCols, [])})[t]().catch(e => $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`);
+}
+
+async function overview() {
+  const g = await api('/stats/global?granularite=mois');
+  const r = g.resume;
+  const kpi = (l, v, u = '') => `<div class="card kpi"><small>${l}</small><b data-v="${+v||0}" data-u="${u}">${fmt(v)}${u}</b></div>`;
+  const ev = g.evolution.slice(-12), max = Math.max(1, ...ev.map(x => x.kgSauves));
+  const w = 560, h = 170, bw = w / Math.max(ev.length, 1);
+  const bars = ev.map((x, i) => { const bh = x.kgSauves / max * (h - 30); return `<g><rect x="${i*bw+6}" y="${h-20-bh}" width="${bw-12}" height="${bh}" rx="4" fill="var(--pr)"><title>${esc(x.periode)} : ${x.kgSauves} kg</title></rect><text x="${i*bw+bw/2}" y="${h-5}" text-anchor="middle">${esc(x.periode.slice(2))}</text></g>`; }).join('');
+  $('#view').innerHTML = `<div class="grid">${kpi('Retraits validés', r.nbRetraits)}${kpi('Kg sauvés', r.kgSauves)}${kpi('Repas équivalents', r.repasEquivalents)}${kpi('CO₂ évité', r.co2EviteKg, ' kg')}${kpi('Économies', r.montantEconomise, ' TND')}${kpi('Frais FoodLoop', g.plateforme?.fraisFoodloop, ' TND')}</div>
+  <div class="grid" style="grid-template-columns:2fr 1fr"><div class="card"><h2>Kg sauvés par mois</h2>${ev.length ? `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Kg sauvés par mois">${bars}</svg>` : '<p>Aucune donnée.</p>'}</div>
+  <div class="card"><h2>Top commerçants</h2><table>${g.classement.map((c, i) => `<tr><td>${i+1}</td><td>${esc(c.nom)}</td><td>${c.kgSauves} kg</td></tr>`).join('') || '<tr><td>Aucune donnée</td></tr>'}</table></div></div>`;
+}
+
+const act = (label, url, cls = '') => `<button class="b ${cls}" data-act="${url}">${label}</button>`;
+const tag = s => `<span class="tag ${esc(s)}">${esc(s)}</span>`;
+const usersCols = {head:['Nom','Email','Rôles','Statut','Contrat','Créé','Actions'], row:u => [esc(u.nom), esc(u.email), esc(u.roles.filter(r => r !== 'ROLE_USER').join(', ')), tag(u.statut), u.contrat?.aJour ? 'Accepté' : '—', dt(u.createdAt),
+  (u.statut === 'EN_ATTENTE' ? act('Valider', `/admin/users/${u.id}/valider`, 'p') + act('Refuser', `/admin/users/${u.id}/refuser`, 'd') : '') +
+  (u.statut === 'ACTIF' && !u.roles.includes('ROLE_ADMIN') ? act('Suspendre', `/admin/users/${u.id}/suspendre`, 'd') : '') +
+  (['SUSPENDU', 'REFUSE'].includes(u.statut) ? act('Réactiver', `/admin/users/${u.id}/reactiver`) : '')]};
+const usersFilters = [{n:'q', ph:'Rechercher…'}, {n:'role', opts:['', 'ROLE_RESTAURANT', 'ROLE_ASSOCIATION', 'ROLE_CLIENT']}, {n:'statut', opts:['', 'ACTIF', 'EN_ATTENTE', 'REFUSE', 'SUSPENDU']}];
+const offresCols = {head:['Offre','Commerçant','Type','Statut','Expire','Actions'], row:o => [esc(o.titre), esc(o.etablissement.nom), esc(o.type), tag(o.statut), dt(o.dateExpiration), o.statut === 'DISPONIBLE' ? act('Masquer', `/admin/offres/${o.id}/masquer`, 'd') : '']};
+const offresFilters = [{n:'q', ph:'Rechercher…'}, {n:'statut', opts:['', 'DISPONIBLE', 'RESERVEE', 'TERMINEE', 'EXPIREE', 'MASQUEE']}];
+const money = n => fmt(n) + ' TND';
+const resCols = {head:['N°','Offre','ID offre','Bénéficiaire','Statut','Montant','Date','Actions'], row:r => [r.id, esc(r.offre.titre), r.offre.id, esc(r.beneficiaire.nom), tag(r.statut), money(r.montant), dt(r.dateReservation), `<button class="b" data-det="${r.id}">Détails</button>`]};
+const resFilters = [{n:'q', ph:'Offre, commerçant, client, n°…'}, {n:'statut', opts:['', 'ACTIVE', 'RECUPEREE', 'ANNULEE', 'NON_RETIREE']}];
+const sigCols = {head:['Offre','Motif','Auteur','Statut','Date','Actions'], row:s => [esc(s.offre.titre), `${esc(s.motif)}<br><small>${esc(s.description)}</small>`, esc(s.auteur.nom), tag(s.statut), dt(s.dateCreation), s.statut === 'OUVERT' ? act('Fondé (masquer)', `/admin/signalements/${s.id}/traiter`, 'p') + act('Rejeter', `/admin/signalements/${s.id}/rejeter`) : '']};
+const sigFilters = [{n:'statut', opts:['', 'OUVERT', 'TRAITE', 'REJETE']}];
+const auditCols = {head:['Date','Acteur','Action','Statut HTTP','IP'], row:l => [dt(l.date), esc(l.acteur || '—'), `${esc(l.methode)} ${esc(l.chemin)}`, esc(l.statut), esc(l.ip || '')]};
+
+function listePage(path, cols, filters) {
+  return async () => {
+    const state = {page: 1};
+    const v = $('#view');
+    v.innerHTML = `<div class="card"><div class="bar" id="f">${filters.map(f => f.opts ? `<select data-n="${f.n}">${f.opts.map(o => `<option value="${esc(o)}">${esc(o || 'Tous – ' + f.n)}</option>`).join('')}</select>` : `<input data-n="${f.n}" placeholder="${esc(f.ph)}">`).join('')}</div><div class="tw" id="t"></div><div class="pg" id="pg"></div></div>`;
+    const load = async () => {
+      const qs = new URLSearchParams({page: state.page, limit: 15});
+      v.querySelectorAll('#f [data-n]').forEach(el => el.value && qs.set(el.dataset.n, el.value));
+      const d = await api(`${path}?${qs}`);
+      $('#t').innerHTML = `<table><thead><tr>${cols.head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${d.items.map(i => `<tr>${cols.row(i).map(c => `<td>${c}</td>`).join('')}</tr>`).join('') || `<tr><td colspan="${cols.head.length}">Aucun résultat</td></tr>`}</tbody></table>`;
+      const pages = Math.max(1, Math.ceil(d.total / d.limit));
+      $('#pg').innerHTML = `<span>${fmt(d.total)} résultat(s)</span><button class="b" ${state.page <= 1 ? 'disabled' : ''} data-p="-1">‹</button><span>${state.page} / ${pages}</span><button class="b" ${state.page >= pages ? 'disabled' : ''} data-p="1">›</button>`;
+    };
+    $('#f').onchange = $('#f').oninput = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { state.page = 1; load(); }, 250); }; })();
+    $('#pg').onclick = e => { if (e.target.dataset.p) { state.page += +e.target.dataset.p; load(); } };
+    $('#t').onclick = async e => {
+      if (e.target.dataset.det) return detailReservation(e.target.dataset.det);
+      const url = e.target.dataset.act; if (!url) return;
+      e.target.disabled = true;
+      try { await api(url, {method:'POST'}); toast('Action effectuée'); } catch (x) { toast(x.message); }
+      load();
+    };
+    await load();
+  };
+}
+function modal(html) { $('#mbody').innerHTML = html + '<p style="text-align:right;margin:16px 0 0"><button class="b" id="mclose">Fermer</button></p>'; $('#modal').classList.remove('hide'); $('#mclose').onclick = () => $('#modal').classList.add('hide'); }
+$('#modal').onclick = e => e.target.id === 'modal' && $('#modal').classList.add('hide');
+async function detailReservation(id) {
+  try {
+    const r = await api('/admin/reservations/' + id);
+    modal(`<h2>Réservation n° ${esc(r.id)} ${tag(r.statut)}</h2><dl>
+      <dt>Nom de l'offre</dt><dd>${esc(r.offre.titre)}</dd><dt>ID de l'offre</dt><dd>${esc(r.offre.id)}</dd>
+      <dt>Type</dt><dd>${esc(r.offre.type)} · ${tag(r.offre.statut)}</dd>
+      <dt>Commerçant</dt><dd>${esc(r.etablissement.nom)} (n° ${esc(r.etablissement.id)})</dd>
+      <dt>Bénéficiaire</dt><dd>${esc(r.beneficiaire.nom)} · ${esc(r.beneficiaire.role)}<br><small>${esc(r.beneficiaire.email)}</small></dd>
+      <dt>Quantité</dt><dd>${esc(r.quantite)}</dd>
+      <dt>Montant payé</dt><dd>${money(r.montant)}</dd><dt>Frais FoodLoop</dt><dd>${money(r.fraisFoodloop)}</dd><dt>Net commerçant</dt><dd>${money(r.montantNet)}</dd>
+      <dt>Créneau</dt><dd>${dt(r.offre.debutCreneau)} → ${dt(r.offre.finCreneau)}</dd>
+      <dt>Réservée le</dt><dd>${dt(r.dateReservation)}</dd><dt>Retirée le</dt><dd>${dt(r.dateRetrait)}</dd></dl>`);
+  } catch (e) { toast(e.message); }
+}
+async function profil() {
+  const [me, c] = await Promise.all([api('/me'), api('/contrat')]);
+  $('#view').innerHTML = `<div class="grid" style="grid-template-columns:1fr 2fr"><div class="card"><h2>Mon profil</h2><dl>
+    <dt>Nom</dt><dd>${esc(me.nom)}</dd><dt>Email</dt><dd>${esc(me.email)}</dd><dt>Rôles</dt><dd>${esc(me.roles.join(', '))}</dd>
+    <dt>Statut</dt><dd>${tag(me.statut)}</dd><dt>Membre depuis</dt><dd>${dt(me.createdAt)}</dd></dl></div>
+    <div class="card"><h2>${esc(c.titre)} <small>v${esc(c.version)}</small></h2>${c.clauses.map(k => `<p class="clause"><b>${esc(k.titre)}</b><br>${esc(k.texte)}</p>`).join('')}
+    <p>${c.aJour ? `<span class="tag">Accepté le ${dt(c.accepteLe)}</span>` : '<button class="b p" id="acc">Accepter le contrat</button>'}</p></div></div>`;
+  const b = $('#acc'); if (b) b.onclick = async () => { await api('/me/contrat/accepter', {method:'POST'}); toast('Contrat accepté'); profil(); };
+}
+if (token) { api('/admin/users?limit=1').then(start).catch(logout); }
+</script>
+</body>
+</html>

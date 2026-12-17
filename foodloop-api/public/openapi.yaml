@@ -1,0 +1,199 @@
+openapi: 3.0.3
+info:
+  title: FoodLoop API
+  version: 2.0.0
+  description: API REST anti-gaspillage (restaurants, hôtels, boulangeries → associations et clients). Authentification JWT.
+servers:
+  - url: http://localhost:8000
+tags:
+  - { name: Auth }
+  - { name: Profil }
+  - { name: Offres }
+  - { name: Réservations }
+  - { name: Avis & favoris }
+  - { name: Notifications }
+  - { name: Statistiques }
+  - { name: Administration }
+  - { name: Santé }
+security:
+  - bearerAuth: []
+paths:
+  /api/auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Inscription (restaurant, association ou client)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/Register' } } }
+      responses:
+        '201': { description: Compte créé, content: { application/json: { schema: { $ref: '#/components/schemas/TokenUser' } } } }
+        '422': { $ref: '#/components/responses/Validation' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Connexion → JWT
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string } } } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: object, properties: { token: { type: string } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/auth/forgot-password:
+    post: { tags: [Auth], security: [], summary: Demande de réinitialisation, responses: { '202': { description: Email envoyé si le compte existe }, '429': { $ref: '#/components/responses/RateLimited' } } }
+  /api/auth/reset-password:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Nouveau mot de passe avec le code de sécurité à 6 chiffres reçu par email (valable 15 min, 5 essais)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [email, code, password], properties: { email: { type: string }, code: { type: string, pattern: '^[0-9]{6}$' }, password: { type: string, minLength: 8 } } } } }
+      responses: { '200': { description: OK }, '422': { description: Code invalide ou expiré }, '429': { $ref: '#/components/responses/RateLimited' } }
+  /api/me:
+    get: { tags: [Profil], summary: Mon profil, responses: { '200': { description: OK }, '401': { $ref: '#/components/responses/Unauthorized' } } }
+    put: { tags: [Profil], summary: Modifier mon profil, responses: { '200': { description: OK } } }
+    delete: { tags: [Profil], summary: Supprimer mon compte (anonymisation RGPD), responses: { '204': { description: OK } } }
+  /api/me/export:
+    get: { tags: [Profil], summary: Export de mes données (RGPD), responses: { '200': { description: JSON } } }
+  /api/me/expo-token:
+    put: { tags: [Profil], summary: Enregistrer le jeton de notification push Expo, responses: { '200': { description: OK } } }
+  /api/offres:
+    get:
+      tags: [Offres]
+      summary: Catalogue filtrable (texte, catégorie, prix, créneau, géolocalisation)
+      parameters:
+        - { name: q, in: query, schema: { type: string } }
+        - { name: categorie, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string, enum: [DON, VENTE] } }
+        - { name: prixMax, in: query, schema: { type: number } }
+        - { name: lat, in: query, schema: { type: number } }
+        - { name: lng, in: query, schema: { type: number } }
+        - { name: rayon, in: query, schema: { type: number }, description: km }
+        - { name: page, in: query, schema: { type: integer, default: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 20 } }
+      responses: { '200': { description: Liste paginée } }
+    post: { tags: [Offres], summary: Publier une offre (restaurant), responses: { '201': { description: Créée }, '422': { $ref: '#/components/responses/Validation' } } }
+  /api/offres/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Offres], summary: Détail, responses: { '200': { description: OK }, '404': { $ref: '#/components/responses/NotFound' } } }
+    put: { tags: [Offres], summary: Modifier (propriétaire, offre DISPONIBLE), responses: { '200': { description: OK } } }
+    delete: { tags: [Offres], summary: Supprimer, responses: { '204': { description: OK } } }
+  /api/offres/{id}/reserver:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Réservations]
+      summary: Réserver toute l'offre (verrou pessimiste, RG1/RG2/RG4)
+      responses:
+        '201': { description: Réservation + code de retrait }
+        '403': { description: Rôle interdit / association non validée }
+        '409': { description: Offre plus disponible }
+  /api/offres/{id}/signaler:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post: { tags: [Offres], summary: Signaler une offre, responses: { '201': { description: Créé } } }
+  /api/reservations:
+    get: { tags: [Réservations], summary: Mes réservations, responses: { '200': { description: OK } } }
+  /api/reservations/{id}/annuler:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post: { tags: [Réservations], summary: Annuler avant le délai limite, responses: { '200': { description: OK }, '422': { description: Délai dépassé } } }
+  /api/reservations/{id}/qr:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Réservations], summary: QR code du retrait (PNG), responses: { '200': { description: image/png } } }
+  /api/reservations/valider-retrait:
+    post: { tags: [Réservations], summary: Valider un retrait par code ou QR (restaurant), responses: { '200': { description: OK }, '404': { description: Code invalide } } }
+  /api/reservations/{id}/avis:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post:
+      tags: [Avis & favoris]
+      summary: Noter un commerçant après un retrait validé (1 avis par réservation)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [note], properties: { note: { type: integer, minimum: 1, maximum: 5 }, commentaire: { type: string, maxLength: 1000 } } } } }
+      responses: { '201': { description: Créé }, '403': { description: Pas votre réservation }, '409': { description: Retrait non validé ou déjà noté } }
+  /api/etablissements/{id}/avis:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Avis & favoris], summary: Avis et note moyenne d'un commerçant, responses: { '200': { description: OK } } }
+  /api/etablissements/{id}/favori:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    put: { tags: [Avis & favoris], summary: Ajouter aux favoris (idempotent), responses: { '200': { description: OK } } }
+    delete: { tags: [Avis & favoris], summary: Retirer des favoris, responses: { '204': { description: OK } } }
+  /api/me/favoris:
+    get: { tags: [Avis & favoris], summary: Mes commerçants favoris, responses: { '200': { description: OK } } }
+  /api/notifications:
+    get: { tags: [Notifications], summary: Mes notifications, responses: { '200': { description: OK } } }
+  /api/stats/me:
+    get:
+      tags: [Statistiques]
+      summary: Mes statistiques (impact ou activité)
+      parameters:
+        - { name: granularite, in: query, schema: { type: string, enum: [jour, semaine, mois, annee] } }
+      responses: { '200': { description: OK } }
+  /api/stats/global:
+    get: { tags: [Statistiques], summary: Statistiques plateforme + classement (admin), responses: { '200': { description: OK }, '403': { description: Réservé admin } } }
+  /api/admin/users:
+    get: { tags: [Administration], summary: Utilisateurs (recherche, rôle, statut), responses: { '200': { description: OK } } }
+  /api/admin/offres:
+    get: { tags: [Administration], summary: Modération des offres, responses: { '200': { description: OK } } }
+  /api/admin/signalements:
+    get: { tags: [Administration], summary: Signalements, responses: { '200': { description: OK } } }
+  /api/admin/audit:
+    get: { tags: [Administration], summary: Journal d'audit des actions admin, responses: { '200': { description: OK } } }
+  /api/reservations/{id}/signaler:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    post: { tags: [Réservations], summary: Signaler l'offre depuis ma réservation (bénéficiaire uniquement), responses: { '201': { description: Créé }, '403': { description: Pas votre réservation }, '409': { description: Signalement déjà en cours } } }
+  /r/{token}:
+    get: { tags: [Réservations], security: [], summary: Page ouverte par un scan ordinaire du QR (marque FoodLoop, aucune donnée), parameters: [{ name: token, in: path, required: true, schema: { type: string } }], responses: { '200': { description: HTML } } }
+  /api/frais/simuler:
+    get:
+      tags: [Offres]
+      summary: Simulateur de frais FoodLoop (prix saisi → prix payé par l'acheteur)
+      parameters:
+        - { name: prix, in: query, schema: { type: number } }
+        - { name: quantite, in: query, schema: { type: number } }
+      responses: { '200': { description: pourcentage, net, frais, total } }
+  /api/contrat:
+    get: { tags: [Profil], summary: Contrat FoodLoop applicable à mon profil, responses: { '200': { description: OK } } }
+  /api/me/contrat/accepter:
+    post: { tags: [Profil], summary: Accepter la version courante du contrat, responses: { '200': { description: OK } } }
+  /api/admin/reservations:
+    get: { tags: [Administration], summary: Réservations (q, statut, page, limit), responses: { '200': { description: OK } } }
+  /api/admin/reservations/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get: { tags: [Administration], summary: Détails d'une réservation (nom et id de l'offre, commerçant, bénéficiaire, montants, frais), responses: { '200': { description: OK } } }
+  /api/health:
+    get: { tags: [Santé], security: [], summary: Liveness, responses: { '200': { description: OK } } }
+  /api/health/ready:
+    get: { tags: [Santé], security: [], summary: Readiness (base de données), responses: { '200': { description: Prêt }, '503': { description: Dégradé } } }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    Id: { name: id, in: path, required: true, schema: { type: integer } }
+  responses:
+    Unauthorized: { description: Jeton absent ou invalide }
+    NotFound: { description: Ressource introuvable }
+    RateLimited: { description: Trop de requêtes (en-tête Retry-After) }
+    Validation:
+      description: Données invalides
+      content: { application/json: { schema: { type: object, properties: { error: { type: string }, violations: { type: object, additionalProperties: { type: array, items: { type: string } } } } } } }
+  schemas:
+    Register:
+      type: object
+      required: [email, password, nom, profil, consentementRgpd]
+      properties:
+        email: { type: string }
+        password: { type: string }
+        nom: { type: string }
+        profil: { type: string, enum: [restaurant, association, client] }
+        consentementRgpd: { type: boolean }
+        nomEtablissement: { type: string }
+        typeEtablissement: { type: string }
+        adresse: { type: string }
+        latitude: { type: number }
+        longitude: { type: number }
+        numeroOfficiel: { type: string }
+    TokenUser:
+      type: object
+      properties: { token: { type: string }, user: { type: object } }

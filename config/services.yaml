@@ -1,0 +1,34 @@
+# Fichier à copier à la place de config/services.yaml du squelette Symfony.
+parameters:
+    app.mail_from: 'no-reply@foodloop.tn'
+
+    # --- Statistiques (§4.7) : coefficients paramétrables ---
+    app.kg_par_repas: 0.4        # 1 repas ≈ 0,4 kg (une PORTION compte pour un repas)
+    app.kg_par_piece: 0.2        # poids moyen estimé d'une PIECE
+    app.co2_par_kg: 2.5          # kg de CO2 évités par kg d'aliment sauvé
+
+    # --- Règles métier ---
+    app.annulation_delai_minutes: 60     # annulation possible jusqu'à X min avant le début du créneau (F3.6)
+    app.rappel_minutes: 60               # rappel envoyé X min avant le début du créneau
+    app.expiration_alerte_minutes: 120   # alerte donateur X min avant l'expiration d'une offre non réservée
+    app.notification_rayon_km: 20        # zone de notification « nouvelle offre »
+    app.frais_foodloop_pct: 10.0         # frais de service FoodLoop (% du montant d'une VENTE, payés par l'acheteur)
+    app.code_securite_minutes: 15        # durée de validité du code de sécurité (mot de passe oublié)
+
+    # --- Fichiers ---
+    app.upload_dir: '%kernel.project_dir%/public/uploads'
+    app.private_upload_dir: '%kernel.project_dir%/var/uploads'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Dto/'
+            - '../src/Message/'
+            - '../src/Kernel.php'
