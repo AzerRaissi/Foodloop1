@@ -2,3 +2,15 @@
 /public/uploads/
 /var/
 /vendor/
+
+# Secrets and local config
+.env.local
+.env.*.local
+env.foodloop
+
+# Dependencies and cache (any folder)
+vendor/
+node_modules/
+var/
+public/uploads/
+foodloop-api/.env
