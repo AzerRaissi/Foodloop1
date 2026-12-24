@@ -38,7 +38,7 @@ final class OffreController extends AbstractController
 
     /**
      * F3.1 / F3.2 – catalogue paginé.
-     * Query : q, categorie, type, prixMax, creneauDebut, creneauFin (ISO 8601), lat, lng, rayon (km), page, limit
+     * Query : q, categorie, type, prixMax, creneauDebut, creneauFin (ISO 8601), lat, lng, rayon (km), page, limit.
      */
     #[Route('/offres', methods: ['GET'])]
     public function catalogue(Request $request, #[CurrentUser] User $user): JsonResponse
@@ -76,7 +76,7 @@ final class OffreController extends AbstractController
                 }
                 $resultats[] = [$offre, $d];
             }
-            usort($resultats, static fn ($a, $b) => ($a[1] ?? INF) <=> ($b[1] ?? INF));
+            usort($resultats, static fn ($a, $b) => ($a[1] ?? \INF) <=> ($b[1] ?? \INF));
             $total = \count($resultats);
             $items = array_map(
                 fn ($p) => $this->presenter->offre($p[0], $p[1]),

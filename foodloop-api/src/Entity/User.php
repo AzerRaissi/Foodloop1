@@ -219,6 +219,11 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->consentementRgpd;
     }
 
+    public function getConsentementAt(): ?\DateTimeImmutable
+    {
+        return $this->consentementAt;
+    }
+
     public function setConsentementRgpd(bool $consentement): static
     {
         $this->consentementRgpd = $consentement;

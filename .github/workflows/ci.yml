@@ -3,30 +3,38 @@ on:
   push: { branches: [main] }
   pull_request:
 
+defaults:
+  run:
+    working-directory: foodloop-api
+
 jobs:
   qualite:
     runs-on: ubuntu-latest
     services:
       mysql:
         image: mysql:8.0
-        env: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: foodloop }
+        env: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: foodloop_test }
         ports: ['3306:3306']
         options: >-
           --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
     env:
       APP_ENV: test
+      APP_SECRET: ci-secret
       DATABASE_URL: mysql://root:root@127.0.0.1:3306/foodloop?serverVersion=8.0.32&charset=utf8mb4
       MESSENGER_TRANSPORT_DSN: doctrine://default?auto_setup=0
       MAILER_DSN: 'null://null'
+      CORS_ALLOW_ORIGIN: '^https?://localhost(:[0-9]+)?$'
+      DEFAULT_URI: http://localhost:8000
+      JWT_SECRET_KEY: '%kernel.project_dir%/config/jwt/private.pem'
+      JWT_PUBLIC_KEY: '%kernel.project_dir%/config/jwt/public.pem'
       JWT_PASSPHRASE: ci-passphrase
     steps:
       - uses: actions/checkout@v4
       - uses: shivammathur/setup-php@v2
         with: { php-version: '8.3', extensions: 'pdo_mysql, intl, gd', tools: composer }
       - uses: actions/cache@v4
-        with: { path: vendor, key: "composer-${{ hashFiles('composer.lock') }}" }
+        with: { path: foodloop-api/vendor, key: "composer-${{ hashFiles('foodloop-api/composer.lock') }}" }
       - run: composer install --no-interaction --prefer-dist
-      - run: composer require --dev --no-interaction phpstan/phpstan friendsofphp/php-cs-fixer
       - run: php bin/console lexik:jwt:generate-keypair --skip-if-exists
       - name: Style (php-cs-fixer, dry-run)
         run: vendor/bin/php-cs-fixer fix --dry-run --diff
@@ -54,7 +62,7 @@ jobs:
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
       - uses: docker/build-push-action@v6
         with:
-          context: .
-          file: docker/Dockerfile
+          context: foodloop-api
+          file: foodloop-api/docker/Dockerfile
           push: true
           tags: ghcr.io/${{ github.repository }}:latest,ghcr.io/${{ github.repository }}:${{ github.sha }}

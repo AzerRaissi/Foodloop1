@@ -8,8 +8,8 @@ use App\Entity\Offre;
 use App\Entity\Reservation;
 use App\Entity\Signalement;
 use App\Entity\User;
-use App\Repository\AvisRepository;
 use App\Enum\StatutReservation;
+use App\Repository\AvisRepository;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RequestStack;
 

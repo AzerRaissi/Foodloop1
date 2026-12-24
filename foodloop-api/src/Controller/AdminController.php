@@ -4,14 +4,14 @@ namespace App\Controller;
 
 use App\Entity\Offre;
 use App\Entity\Reservation;
-use App\Enum\StatutReservation;
-use App\Repository\ReservationRepository;
 use App\Entity\Signalement;
 use App\Entity\User;
 use App\Enum\StatutOffre;
+use App\Enum\StatutReservation;
 use App\Enum\StatutSignalement;
 use App\Enum\StatutUser;
 use App\Repository\OffreRepository;
+use App\Repository\ReservationRepository;
 use App\Repository\SignalementRepository;
 use App\Repository\UserRepository;
 use App\Service\ApiPresenter;

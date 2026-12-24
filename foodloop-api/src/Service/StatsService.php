@@ -40,7 +40,7 @@ class StatsService
     public function statistiquesOffres(
         ?Etablissement $etab = null,
         ?\DateTimeImmutable $de = null,
-        ?\DateTimeImmutable $a = null
+        ?\DateTimeImmutable $a = null,
     ): array {
         $where = ['o.is_deleted = 0'];
         $params = [];
@@ -115,7 +115,7 @@ class StatsService
         ?Etablissement $etab = null,
         ?User $beneficiaire = null,
         ?\DateTimeImmutable $de = null,
-        ?\DateTimeImmutable $a = null
+        ?\DateTimeImmutable $a = null,
     ): array {
         [$where, $params] = $this->filtre(
             $etab,
@@ -147,7 +147,7 @@ class StatsService
      */
     public function fraisPlateforme(
         ?\DateTimeImmutable $de = null,
-        ?\DateTimeImmutable $a = null
+        ?\DateTimeImmutable $a = null,
     ): float {
         [$where, $params] = $this->filtre(null, null, $de, $a);
 
@@ -170,7 +170,7 @@ class StatsService
         ?Etablissement $etab = null,
         ?User $beneficiaire = null,
         ?\DateTimeImmutable $de = null,
-        ?\DateTimeImmutable $a = null
+        ?\DateTimeImmutable $a = null,
     ): array {
         $fmt = self::FORMATS[$granularite]
             ?? self::FORMATS['mois'];
@@ -225,7 +225,7 @@ class StatsService
              WHERE r.statut = 'RECUPEREE'
              GROUP BY e.id, e.nom
              ORDER BY kg DESC
-             LIMIT " . (int) $limite
+             LIMIT ".(int) $limite
         );
 
         return array_map(
@@ -254,7 +254,7 @@ class StatsService
                 'kg_sauves',
                 'repas_equivalents',
                 'co2_evite_kg',
-                'montant_economise'
+                'montant_economise',
             ],
             ';'
         );
@@ -268,7 +268,7 @@ class StatsService
                     $l['kgSauves'],
                     $l['repasEquivalents'],
                     $l['co2EviteKg'],
-                    $l['montantEconomise']
+                    $l['montantEconomise'],
                 ],
                 ';'
             );
@@ -285,7 +285,7 @@ class StatsService
     private function formater(
         int $nb,
         float $kg,
-        float $economie
+        float $economie,
     ): array {
         return [
             'nbRetraits' => $nb,
@@ -306,7 +306,7 @@ class StatsService
      */
     private function exprKg(): string
     {
-        return sprintf(
+        return \sprintf(
             "CASE o.unite
                 WHEN 'KG' THEN r.quantite
                 WHEN 'PORTION' THEN r.quantite * %F
@@ -335,7 +335,7 @@ class StatsService
         ?Etablissement $etab,
         ?User $beneficiaire,
         ?\DateTimeImmutable $de,
-        ?\DateTimeImmutable $a
+        ?\DateTimeImmutable $a,
     ): array {
         $where = ["r.statut = 'RECUPEREE'"];
         $params = [];
@@ -362,7 +362,7 @@ class StatsService
 
         return [
             implode(' AND ', $where),
-            $params
+            $params,
         ];
     }
 }

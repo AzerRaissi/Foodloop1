@@ -26,7 +26,7 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * POST /api/auth/login est géré par le firewall (json_login) : {"email": "...", "password": "..."} → {"token": "..."}
+ * POST /api/auth/login est géré par le firewall (json_login) : {"email": "...", "password": "..."} → {"token": "..."}.
  */
 #[Route('/api/auth')]
 final class AuthController extends AbstractController
