@@ -1,0 +1,8 @@
+﻿ALTER TABLE audit_log CHANGE ip ip VARCHAR(45) DEFAULT NULL;
+ALTER TABLE etablissement CHANGE adresse adresse VARCHAR(255) DEFAULT NULL, CHANGE latitude latitude DOUBLE PRECISION DEFAULT NULL, CHANGE longitude longitude DOUBLE PRECISION DEFAULT NULL, CHANGE logo logo VARCHAR(255) DEFAULT NULL, CHANGE numero_officiel numero_officiel VARCHAR(30) DEFAULT NULL, CHANGE justificatif justificatif VARCHAR(255) DEFAULT NULL;
+ALTER TABLE notification CHANGE data data JSON NOT NULL;
+ALTER TABLE offre CHANGE photo photo VARCHAR(255) DEFAULT NULL, CHANGE allergenes allergenes JSON NOT NULL, CHANGE valeur_initiale valeur_initiale DOUBLE PRECISION DEFAULT NULL;
+ALTER TABLE reservation CHANGE date_retrait date_retrait DATETIME DEFAULT NULL, CHANGE qr_token qr_token VARCHAR(64) DEFAULT NULL;
+ALTER TABLE signalement CHANGE date_traitement date_traitement DATETIME DEFAULT NULL;
+ALTER TABLE users CHANGE roles roles JSON NOT NULL, CHANGE telephone telephone VARCHAR(30) DEFAULT NULL, CHANGE token_reinitialisation token_reinitialisation VARCHAR(64) DEFAULT NULL, CHANGE consentement_at consentement_at DATETIME DEFAULT NULL, CHANGE token_reinitialisation_expire_le token_reinitialisation_expire_le DATETIME DEFAULT NULL, CHANGE contrat_version contrat_version VARCHAR(20) DEFAULT NULL, CHANGE contrat_accepte_le contrat_accepte_le DATETIME DEFAULT NULL, CHANGE avatar avatar VARCHAR(255) DEFAULT NULL, CHANGE expo_token expo_token VARCHAR(255) DEFAULT NULL;
+ALTER TABLE messenger_messages CHANGE delivered_at delivered_at DATETIME DEFAULT NULL;
