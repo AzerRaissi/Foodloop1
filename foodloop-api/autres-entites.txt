@@ -1,0 +1,633 @@
+﻿<?php
+
+namespace App\Entity;
+
+use App\Entity\Traits\TimestampableTrait;
+use App\Enum\TypeEtablissement;
+use App\Repository\EtablissementRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: EtablissementRepository::class)]
+#[ORM\Table(name: 'etablissement')]
+#[ORM\Index(name: 'idx_etab_geo', columns: ['latitude', 'longitude'])]
+#[ORM\HasLifecycleCallbacks]
+class Etablissement
+{
+    use TimestampableTrait;
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\OneToOne(inversedBy: 'etablissement')]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?User $user = null;
+
+    #[ORM\Column(length: 150)]
+    private ?string $nom = null;
+
+    #[ORM\Column(length: 20, enumType: TypeEtablissement::class)]
+    private TypeEtablissement $type = TypeEtablissement::RESTAURANT;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $adresse = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $latitude = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $longitude = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $horaires = null;
+
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $logo = null;
+
+    /** PrÃ©sentation publique de l'Ã©tablissement (Â« Ã€ propos Â»). */
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $description = null;
+
+    /** RNA / SIRET */
+    #[ORM\Column(length: 30, nullable: true)]
+    private ?string $numeroOfficiel = null;
+
+    /** Chemin (privÃ©) du justificatif fourni par l'association. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $justificatif = null;
+
+    /** @var Collection<int, Offre> */
+    #[ORM\OneToMany(mappedBy: 'etablissement', targetEntity: Offre::class)]
+    private Collection $offres;
+
+    public function __construct()
+    {
+        $this->offres = new ArrayCollection();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(?User $user): static
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getNom(): ?string
+    {
+        return $this->nom;
+    }
+
+    public function setNom(string $nom): static
+    {
+        $this->nom = $nom;
+
+        return $this;
+    }
+
+    public function getType(): TypeEtablissement
+    {
+        return $this->type;
+    }
+
+    public function setType(TypeEtablissement $type): static
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function getAdresse(): ?string
+    {
+        return $this->adresse;
+    }
+
+    public function setAdresse(?string $adresse): static
+    {
+        $this->adresse = $adresse;
+
+        return $this;
+    }
+
+    public function getLatitude(): ?float
+    {
+        return $this->latitude;
+    }
+
+    public function setLatitude(?float $latitude): static
+    {
+        $this->latitude = $latitude;
+
+        return $this;
+    }
+
+    public function getLongitude(): ?float
+    {
+        return $this->longitude;
+    }
+
+    public function setLongitude(?float $longitude): static
+    {
+        $this->longitude = $longitude;
+
+        return $this;
+    }
+
+    public function getHoraires(): ?string
+    {
+        return $this->horaires;
+    }
+
+    public function setHoraires(?string $horaires): static
+    {
+        $this->horaires = $horaires;
+
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    public function getLogo(): ?string
+    {
+        return $this->logo;
+    }
+
+    public function setLogo(?string $logo): static
+    {
+        $this->logo = $logo;
+
+        return $this;
+    }
+
+    public function getNumeroOfficiel(): ?string
+    {
+        return $this->numeroOfficiel;
+    }
+
+    public function setNumeroOfficiel(?string $numeroOfficiel): static
+    {
+        $this->numeroOfficiel = $numeroOfficiel;
+
+        return $this;
+    }
+
+    public function getJustificatif(): ?string
+    {
+        return $this->justificatif;
+    }
+
+    public function setJustificatif(?string $justificatif): static
+    {
+        $this->justificatif = $justificatif;
+
+        return $this;
+    }
+
+    /** @return Collection<int, Offre> */
+    public function getOffres(): Collection
+    {
+        return $this->offres;
+    }
+
+    public function aUnePosition(): bool
+    {
+        return null !== $this->latitude && null !== $this->longitude;
+    }
+
+    /** Distance en km (formule de Haversine), null si pas de coordonnÃ©es. */
+    public function distanceDe(float $lat, float $lng): ?float
+    {
+        if (!$this->aUnePosition()) {
+            return null;
+        }
+        $r = 6371.0;
+        $dLat = deg2rad($lat - $this->latitude);
+        $dLng = deg2rad($lng - $this->longitude);
+        $a = sin($dLat / 2) ** 2
+            + cos(deg2rad($this->latitude)) * cos(deg2rad($lat)) * sin($dLng / 2) ** 2;
+
+        return round($r * 2 * atan2(sqrt($a), sqrt(1 - $a)), 2);
+    }
+}
+<?php
+
+namespace App\Entity;
+
+use App\Entity\Traits\TimestampableTrait;
+use App\Enum\TypeNotification;
+use App\Repository\NotificationRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: NotificationRepository::class)]
+#[ORM\Table(name: 'notification')]
+#[ORM\Index(name: 'idx_notif_user_read', columns: ['user_id', 'is_read'])]
+#[ORM\HasLifecycleCallbacks]
+class Notification
+{
+    use TimestampableTrait;
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?User $user = null;
+
+    #[ORM\Column(length: 20, enumType: TypeNotification::class)]
+    private ?TypeNotification $type = null;
+
+    #[ORM\Column(length: 150)]
+    private ?string $titre = null;
+
+    #[ORM\Column(type: 'text')]
+    private ?string $message = null;
+
+    #[ORM\Column(name: 'is_read', options: ['default' => false])]
+    private bool $isRead = false;
+
+    /** DonnÃ©es utiles Ã  l'app mobile (offreId, reservationId, ...). */
+    #[ORM\Column(type: 'json')]
+    private array $data = [];
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function setUser(User $user): static
+    {
+        $this->user = $user;
+
+        return $this;
+    }
+
+    public function getType(): ?TypeNotification
+    {
+        return $this->type;
+    }
+
+    public function setType(TypeNotification $type): static
+    {
+        $this->type = $type;
+
+        return $this;
+    }
+
+    public function getTitre(): ?string
+    {
+        return $this->titre;
+    }
+
+    public function setTitre(string $titre): static
+    {
+        $this->titre = $titre;
+
+        return $this;
+    }
+
+    public function getMessage(): ?string
+    {
+        return $this->message;
+    }
+
+    public function setMessage(string $message): static
+    {
+        $this->message = $message;
+
+        return $this;
+    }
+
+    public function isRead(): bool
+    {
+        return $this->isRead;
+    }
+
+    public function setIsRead(bool $isRead): static
+    {
+        $this->isRead = $isRead;
+
+        return $this;
+    }
+
+    public function getData(): array
+    {
+        return $this->data;
+    }
+
+    public function setData(array $data): static
+    {
+        $this->data = $data;
+
+        return $this;
+    }
+}
+<?php
+
+namespace App\Entity;
+
+use App\Entity\Traits\TimestampableTrait;
+use App\Enum\StatutSignalement;
+use App\Repository\SignalementRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+#[ORM\Entity(repositoryClass: SignalementRepository::class)]
+#[ORM\Table(name: 'signalement')]
+#[ORM\HasLifecycleCallbacks]
+class Signalement
+{
+    use TimestampableTrait;
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?Offre $offre = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $auteur = null;
+
+    #[ORM\Column(length: 150)]
+    private ?string $motif = null;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $description = null;
+
+    #[ORM\Column(length: 10, enumType: StatutSignalement::class)]
+    private StatutSignalement $statut = StatutSignalement::OUVERT;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $dateTraitement = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getOffre(): ?Offre
+    {
+        return $this->offre;
+    }
+
+    public function setOffre(Offre $offre): static
+    {
+        $this->offre = $offre;
+
+        return $this;
+    }
+
+    public function getAuteur(): ?User
+    {
+        return $this->auteur;
+    }
+
+    public function setAuteur(User $auteur): static
+    {
+        $this->auteur = $auteur;
+
+        return $this;
+    }
+
+    public function getMotif(): ?string
+    {
+        return $this->motif;
+    }
+
+    public function setMotif(string $motif): static
+    {
+        $this->motif = $motif;
+
+        return $this;
+    }
+
+    public function getDescription(): ?string
+    {
+        return $this->description;
+    }
+
+    public function setDescription(?string $description): static
+    {
+        $this->description = $description;
+
+        return $this;
+    }
+
+    public function getStatut(): StatutSignalement
+    {
+        return $this->statut;
+    }
+
+    public function getDateTraitement(): ?\DateTimeImmutable
+    {
+        return $this->dateTraitement;
+    }
+
+    public function traiter(): static
+    {
+        $this->statut = StatutSignalement::TRAITE;
+        $this->dateTraitement = new \DateTimeImmutable();
+
+        return $this;
+    }
+
+    public function rejeter(): static
+    {
+        $this->statut = StatutSignalement::REJETE;
+        $this->dateTraitement = new \DateTimeImmutable();
+
+        return $this;
+    }
+}
+<?php
+
+namespace App\Entity;
+
+use App\Repository\FavoriRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+/** CommerÃ§ant mis en favori par un utilisateur (alerte Ã  chaque nouvelle offre). */
+#[ORM\Entity(repositoryClass: FavoriRepository::class)]
+#[ORM\Table(name: 'favori')]
+#[ORM\UniqueConstraint(name: 'uniq_favori', columns: ['user_id', 'etablissement_id'])]
+class Favori
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?User $user = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?Etablissement $etablissement = null;
+
+    #[ORM\Column]
+    private \DateTimeImmutable $createdAt;
+
+    public function __construct(User $user, Etablissement $etablissement)
+    {
+        $this->user = $user;
+        $this->etablissement = $etablissement;
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getUser(): ?User
+    {
+        return $this->user;
+    }
+
+    public function getEtablissement(): ?Etablissement
+    {
+        return $this->etablissement;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+}
+<?php
+
+namespace App\Entity;
+
+use App\Entity\Traits\TimestampableTrait;
+use App\Repository\AvisRepository;
+use Doctrine\ORM\Mapping as ORM;
+
+/** Avis laissÃ© par un bÃ©nÃ©ficiaire sur un commerÃ§ant aprÃ¨s un retrait validÃ© (un seul avis par rÃ©servation). */
+#[ORM\Entity(repositoryClass: AvisRepository::class)]
+#[ORM\Table(name: 'avis')]
+#[ORM\Index(name: 'idx_avis_etab', columns: ['etablissement_id'])]
+#[ORM\HasLifecycleCallbacks]
+class Avis
+{
+    use TimestampableTrait;
+
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\OneToOne]
+    #[ORM\JoinColumn(nullable: false, unique: true, onDelete: 'CASCADE')]
+    private ?Reservation $reservation = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    private ?Etablissement $etablissement = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?User $auteur = null;
+
+    #[ORM\Column(type: 'smallint')]
+    private int $note = 5;
+
+    #[ORM\Column(type: 'text', nullable: true)]
+    private ?string $commentaire = null;
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function getReservation(): ?Reservation
+    {
+        return $this->reservation;
+    }
+
+    public function setReservation(Reservation $reservation): static
+    {
+        $this->reservation = $reservation;
+
+        return $this;
+    }
+
+    public function getEtablissement(): ?Etablissement
+    {
+        return $this->etablissement;
+    }
+
+    public function setEtablissement(Etablissement $etablissement): static
+    {
+        $this->etablissement = $etablissement;
+
+        return $this;
+    }
+
+    public function getAuteur(): ?User
+    {
+        return $this->auteur;
+    }
+
+    public function setAuteur(User $auteur): static
+    {
+        $this->auteur = $auteur;
+
+        return $this;
+    }
+
+    public function getNote(): int
+    {
+        return $this->note;
+    }
+
+    public function setNote(int $note): static
+    {
+        $this->note = $note;
+
+        return $this;
+    }
+
+    public function getCommentaire(): ?string
+    {
+        return $this->commentaire;
+    }
+
+    public function setCommentaire(?string $commentaire): static
+    {
+        $this->commentaire = $commentaire;
+
+        return $this;
+    }
+}
