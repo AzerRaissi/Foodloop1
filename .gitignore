@@ -13,4 +13,3 @@ vendor/
 node_modules/
 var/
 public/uploads/
-foodloop-api/.env
