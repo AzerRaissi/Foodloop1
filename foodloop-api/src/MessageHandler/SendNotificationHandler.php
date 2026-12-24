@@ -39,7 +39,7 @@ final class SendNotificationHandler
                         ->to($user->getEmail())
                         ->subject('FoodLoop – '.$n->getTitre())
                         ->text($n->getMessage())
-                        ->html('<p>'.nl2br(htmlspecialchars($n->getMessage(), ENT_QUOTES)).'</p><p>— L\'équipe FoodLoop</p>'),
+                        ->html('<p>'.nl2br(htmlspecialchars($n->getMessage(), \ENT_QUOTES)).'</p><p>— L\'équipe FoodLoop</p>'),
                 );
             } catch (\Throwable $e) {
                 $this->logger->error('Échec envoi email notification #'.$n->getId().' : '.$e->getMessage());

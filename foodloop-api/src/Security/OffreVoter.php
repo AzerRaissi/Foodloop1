@@ -11,6 +11,8 @@ use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 /**
  * RG3 : seul le propriétaire peut modifier / supprimer son offre.
  * RG7 : une offre réservée (ou clôturée) ne peut plus être modifiée.
+ *
+ * @extends Voter<string, Offre>
  */
 final class OffreVoter extends Voter
 {

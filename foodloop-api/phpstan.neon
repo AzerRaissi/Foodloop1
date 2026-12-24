@@ -4,3 +4,6 @@ parameters:
     excludePaths: [src/DataFixtures]
     ignoreErrors:
         - identifier: missingType.iterableValue
+        # Les identifiants Doctrine (@ORM\Id @ORM\GeneratedValue) sont renseignés par l'ORM via réflexion.
+        - identifier: property.unusedType
+          path: src/Entity/*.php

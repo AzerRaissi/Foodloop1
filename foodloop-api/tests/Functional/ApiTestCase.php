@@ -7,7 +7,7 @@ use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
  * Base des tests d'intégration : nécessite une base de test chargée avec les fixtures
- *   APP_ENV=test php bin/console doctrine:database:create && doctrine:migrations:migrate -n && doctrine:fixtures:load -n
+ *   APP_ENV=test php bin/console doctrine:database:create && doctrine:migrations:migrate -n && doctrine:fixtures:load -n.
  */
 abstract class ApiTestCase extends WebTestCase
 {

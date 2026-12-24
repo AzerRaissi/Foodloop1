@@ -1,5 +1,7 @@
 <?php
+
 namespace App\Controller;
+
 use App\Entity\User;
 use App\Security\Roles;
 use App\Service\StatsService;
@@ -14,7 +16,7 @@ use Symfony\Component\Security\Http\Attribute\CurrentUser;
 final class StatsController extends AbstractController
 {
     public function __construct(
-        private readonly StatsService $stats
+        private readonly StatsService $stats,
     ) {
     }
 
@@ -26,7 +28,7 @@ final class StatsController extends AbstractController
     #[Route('/me', methods: ['GET'])]
     public function moi(
         Request $request,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): JsonResponse {
         [$etab, $benef] = $this->portee($user);
         [$de, $a] = $this->periode($request);
@@ -43,7 +45,7 @@ final class StatsController extends AbstractController
             ),
         ];
 
-        if ($etab !== null) {
+        if (null !== $etab) {
             $data['offres'] = $this->stats->statistiquesOffres(
                 $etab,
                 $de,
@@ -60,7 +62,7 @@ final class StatsController extends AbstractController
     #[Route('/me/export', methods: ['GET'])]
     public function exporter(
         Request $request,
-        #[CurrentUser] User $user
+        #[CurrentUser] User $user,
     ): Response {
         [$etab, $benef] = $this->portee($user);
         [$de, $a] = $this->periode($request);
@@ -75,7 +77,7 @@ final class StatsController extends AbstractController
             )
         );
 
-        return new Response("\xEF\xBB\xBF" . $csv, 200, [
+        return new Response("\xEF\xBB\xBF".$csv, 200, [
             'Content-Type' => 'text/csv; charset=utf-8',
             'Content-Disposition' => 'attachment; filename="foodloop-stats.csv"',
         ]);

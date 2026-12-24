@@ -40,7 +40,7 @@ class EtablissementRepository extends ServiceEntityRepository
 
         return array_values(array_filter(
             $candidats,
-            static fn (Etablissement $e) => ($e->distanceDe($lat, $lng) ?? INF) <= $rayonKm,
+            static fn (Etablissement $e) => ($e->distanceDe($lat, $lng) ?? \INF) <= $rayonKm,
         ));
     }
 }

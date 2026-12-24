@@ -63,7 +63,7 @@ class AppFixtures extends Fixture
         // --- Historique (retraits validés → statistiques) ---
         foreach ([[$e1, 5.0, Unite::KG, 12.0], [$e2, 15.0, Unite::PORTION, 45.0], [$e3, 3.0, Unite::KG, 9.0], [$e1, 20.0, Unite::PIECE, 30.0]] as $i => [$etab, $qte, $unite, $valeur]) {
             $o = $this->offre($om, $etab, 'Offre passée #'.($i + 1), CategorieOffre::AUTRE, $qte, $unite, TypeOffre::DON, 0, $valeur, $now->modify('-1 day'), $now->modify('-2 days'), $now->modify('-1 day'), [], false, StatutOffre::TERMINEE);
-            $h = $this->reservation($om, $o, 0 === $i % 2 ? $asso : $client, 'HIST'.str_pad((string) $i, 4, '0', STR_PAD_LEFT), StatutReservation::RECUPEREE);
+            $h = $this->reservation($om, $o, 0 === $i % 2 ? $asso : $client, 'HIST'.str_pad((string) $i, 4, '0', \STR_PAD_LEFT), StatutReservation::RECUPEREE);
             $h->setDateRetrait($now->modify('-'.(($i * 9) + 2).' days'));
         }
 
